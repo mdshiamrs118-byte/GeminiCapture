@@ -60,6 +60,10 @@ public class MainActivity extends Activity {
                 + "\n\nCaptures received: " + Store.count(this)
                 + "\nLast capture: " + when
                 + "\nSource: " + Store.src(this)
-                + "\n\nLast text:\n" + Store.text(this));
+                + "\n\nHooked processes:\n"
+                + (Store.stats(this).isEmpty()
+                    ? "(none yet: hook not loaded in Google/Gemini, or it cannot reach this app)\n"
+                    : Store.stats(this))
+                + "\nLast text:\n" + Store.text(this));
     }
 }
