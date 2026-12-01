@@ -17,6 +17,24 @@ public class MainActivity extends Activity {
 
     private TextView status;
 
+    private Button button(String label, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setOnClickListener(l);
+        return b;
+    }
+
+    private View.OnClickListener test(final String ch) {
+        return new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Store.save(MainActivity.this, ch,
+                        "This is a test " + ch + " capture from Gemini Capture, long enough to pass filters.", "test");
+                TaskerBridge.fireEvent(MainActivity.this, ch);
+                refresh();
+            }
+        };
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -28,22 +46,12 @@ public class MainActivity extends Activity {
         status = new TextView(this);
         status.setTextIsSelectable(true);
 
-        Button test = new Button(this);
-        test.setText("Send test capture to Tasker");
-        test.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                Store.save(MainActivity.this, "This is a test capture from Gemini Capture, long enough to pass filters.", "test");
-                TaskerBridge.fireEvent(MainActivity.this);
-                refresh();
-            }
-        });
-        Button refresh = new Button(this);
-        refresh.setText("Refresh");
-        refresh.setOnClickListener(new View.OnClickListener() {
+        l.addView(status);
+        l.addView(button("Send test CHAT capture", test(Store.CHAT)));
+        l.addView(button("Send test POPUP capture", test(Store.POPUP)));
+        l.addView(button("Refresh", new View.OnClickListener() {
             @Override public void onClick(View v) { refresh(); }
-        });
-
-        l.addView(status); l.addView(test); l.addView(refresh);
+        }));
         ScrollView sv = new ScrollView(this);
         sv.addView(l);
         setContentView(sv);
@@ -51,19 +59,21 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); refresh(); }
 
-    private void refresh() {
-        long ts = Store.ts(this);
+    private String block(String title, String ch) {
+        long ts = Store.ts(this, ch);
         String when = ts == 0 ? "never" : DateFormat.getDateTimeInstance().format(new Date(ts));
+        return title + "\nCaptures: " + Store.count(this, ch) + "   Last: " + when
+                + "\nSource: " + Store.src(this, ch) + "\nText: " + Store.text(this, ch) + "\n\n";
+    }
+
+    private void refresh() {
+        String hooked = Store.stats(this);
         status.setText("Module: " + (isModuleActive()
                 ? "ACTIVE"
                 : "not active (enable in LSPosed, tick Google + Gemini, force-stop them)")
-                + "\n\nCaptures received: " + Store.count(this)
-                + "\nLast capture: " + when
-                + "\nSource: " + Store.src(this)
-                + "\n\nHooked processes:\n"
-                + (Store.stats(this).isEmpty()
-                    ? "(none yet: hook not loaded in Google/Gemini, or it cannot reach this app)\n"
-                    : Store.stats(this))
-                + "\nLast text:\n" + Store.text(this));
+                + "\n\n" + block("GEMINI APP CHAT", Store.CHAT)
+                + block("POPUP ASSISTANT (Google app)", Store.POPUP)
+                + "Hooked processes:\n"
+                + (hooked.isEmpty() ? "(none yet: hook not loaded in Google/Gemini, or it cannot reach this app)\n" : hooked));
     }
 }

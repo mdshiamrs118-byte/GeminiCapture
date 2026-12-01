@@ -12,24 +12,32 @@ final class TaskerBridge {
     static final String REQUEST_QUERY = "com.twofortyfouram.locale.intent.action.REQUEST_QUERY";
     static final String[] TASKER_PKGS = {"net.dinglisch.android.taskerm", "net.dinglisch.android.tasker"};
 
-    static final String[] RELEVANT_VARS = {
-            "%gemini_text\nCaptured text\nThe text Gemini replied with",
-            "%gemini_source\nSource app\nPackage the text was captured from",
-            "%gemini_time\nCapture time\nEpoch milliseconds of the capture"
-    };
+    static String label(String ch) { return Store.CHAT.equals(ch) ? "chat reply" : "popup reply"; }
 
-    /** Ask Tasker to re-query our event plugin (this is what triggers profiles). */
-    static void fireEvent(Context c) {
+    static String[] relevantVars(String ch) {
+        return new String[]{
+                "%gemini_" + ch + "_text\nGemini " + label(ch) + "\nThe captured text",
+                "%gemini_" + ch + "_time\nCapture time\nEpoch milliseconds of the capture"
+        };
+    }
+
+    static String eventActivity(String ch) {
+        return Store.CHAT.equals(ch) ? EventConfigActivity.class.getName()
+                : PopupEventConfigActivity.class.getName();
+    }
+
+    /** Ask Tasker to re-query the event plugin of this channel (this triggers profiles). */
+    static void fireEvent(Context c, String ch) {
         for (String pkg : TASKER_PKGS) {
             Intent i = new Intent(REQUEST_QUERY);
             i.setPackage(pkg);
-            i.putExtra(EXTRA_ACTIVITY, EventConfigActivity.class.getName());
+            i.putExtra(EXTRA_ACTIVITY, eventActivity(ch));
             c.sendBroadcast(i);
         }
-        // Fallback for Tasker's "Intent Received" event: Action com.geminicapture.rs118.TEXT_CAPTURED, %text, %source
+        // Fallback for Tasker's "Intent Received": action com.geminicapture.rs118.TEXT_CAPTURED, %text, %channel
         Intent plain = new Intent("com.geminicapture.rs118.TEXT_CAPTURED");
-        plain.putExtra("text", Store.text(c));
-        plain.putExtra("source", Store.src(c));
+        plain.putExtra("text", Store.text(c, ch));
+        plain.putExtra("channel", ch);
         c.sendBroadcast(plain);
     }
 }

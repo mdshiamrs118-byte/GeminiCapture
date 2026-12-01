@@ -9,19 +9,25 @@ import java.util.Map;
 import java.util.TreeMap;
 
 final class Store {
+    static final String CHAT = "chat", POPUP = "popup";
+
     private static SharedPreferences p(Context c) {
         return c.getSharedPreferences("gc", Context.MODE_PRIVATE);
     }
-    static void save(Context c, String text, String src) {
-        SharedPreferences sp = p(c);
-        sp.edit().putString("text", text).putString("src", src)
-                .putLong("ts", System.currentTimeMillis())
-                .putInt("n", sp.getInt("n", 0) + 1).commit();
+    /** Gemini app = chat; Google app overlay = popup. */
+    static String channelFor(String pkg) {
+        return "com.google.android.apps.bard".equals(pkg) ? CHAT : POPUP;
     }
-    static String text(Context c) { return p(c).getString("text", ""); }
-    static String src(Context c) { return p(c).getString("src", ""); }
-    static long ts(Context c) { return p(c).getLong("ts", 0); }
-    static int count(Context c) { return p(c).getInt("n", 0); }
+    static void save(Context c, String ch, String text, String src) {
+        SharedPreferences sp = p(c);
+        sp.edit().putString("text_" + ch, text).putString("src_" + ch, src)
+                .putLong("ts_" + ch, System.currentTimeMillis())
+                .putInt("n_" + ch, sp.getInt("n_" + ch, 0) + 1).commit();
+    }
+    static String text(Context c, String ch) { return p(c).getString("text_" + ch, ""); }
+    static String src(Context c, String ch) { return p(c).getString("src_" + ch, ""); }
+    static long ts(Context c, String ch) { return p(c).getLong("ts_" + ch, 0); }
+    static int count(Context c, String ch) { return p(c).getInt("n_" + ch, 0); }
 
     static void putStat(Context c, String proc, String info) {
         p(c).edit().putString("proc:" + proc,
@@ -35,12 +41,11 @@ final class Store {
         return sb.toString();
     }
 
-    /** Variables handed back to Tasker. */
-    static Bundle resultExtras(Context c) {
+    /** Variables handed back to Tasker for one channel. */
+    static Bundle resultExtras(Context c, String ch) {
         Bundle vars = new Bundle();
-        vars.putString("%gemini_text", text(c));
-        vars.putString("%gemini_source", src(c));
-        vars.putString("%gemini_time", String.valueOf(ts(c)));
+        vars.putString("%gemini_" + ch + "_text", text(c, ch));
+        vars.putString("%gemini_" + ch + "_time", String.valueOf(ts(c, ch)));
         Bundle extras = new Bundle();
         extras.putBundle(TaskerBridge.VARS, vars);
         return extras;

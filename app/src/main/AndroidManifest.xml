@@ -8,7 +8,8 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="Gemini Capture">
 
         <meta-data android:name="xposedmodule" android:value="true" />
@@ -23,9 +24,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Tasker EVENT: "Gemini Text Captured" -->
+        <!-- Tasker EVENTS -->
         <activity android:name=".EventConfigActivity" android:exported="true"
-            android:label="Gemini Text Captured">
+            android:label="Gemini Chat Reply Captured">
+            <intent-filter>
+                <action android:name="net.dinglisch.android.tasker.ACTION_EDIT_EVENT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".PopupEventConfigActivity" android:exported="true"
+            android:label="Gemini Popup Reply Captured">
             <intent-filter>
                 <action android:name="net.dinglisch.android.tasker.ACTION_EDIT_EVENT" />
             </intent-filter>
@@ -36,9 +43,15 @@
             </intent-filter>
         </receiver>
 
-        <!-- Tasker ACTION: "Get Last Gemini Text" -->
+        <!-- Tasker ACTIONS -->
         <activity android:name=".ActionConfigActivity" android:exported="true"
-            android:label="Get Last Gemini Text">
+            android:label="Get Last Gemini Chat Reply">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".PopupActionConfigActivity" android:exported="true"
+            android:label="Get Last Gemini Popup Reply">
             <intent-filter>
                 <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
             </intent-filter>

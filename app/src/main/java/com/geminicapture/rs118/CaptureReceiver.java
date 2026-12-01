@@ -14,7 +14,9 @@ public class CaptureReceiver extends BroadcastReceiver {
         String t = i.getStringExtra("text");
         if (t == null || t.isEmpty()) return;
         String s = i.getStringExtra("source");
-        Store.save(c, t, s == null ? "" : s);
-        TaskerBridge.fireEvent(c);
+        if (s == null) s = "";
+        String ch = Store.channelFor(s);
+        Store.save(c, ch, t, s);
+        TaskerBridge.fireEvent(c, ch);
     }
 }
