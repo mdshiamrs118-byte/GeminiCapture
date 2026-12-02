@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <queries>
         <package android:name="net.dinglisch.android.taskerm" />
         <package android:name="net.dinglisch.android.tasker" />
@@ -23,6 +25,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
+
+        <!-- Accessibility (non-LSPosed) capture -->
+        <service android:name=".GeminiA11yService" android:exported="true"
+            android:label="Gemini Capture"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
 
         <!-- Tasker EVENTS -->
         <activity android:name=".EventConfigActivity" android:exported="true"
@@ -33,6 +48,12 @@
         </activity>
         <activity android:name=".PopupEventConfigActivity" android:exported="true"
             android:label="Gemini Popup Reply Captured">
+            <intent-filter>
+                <action android:name="net.dinglisch.android.tasker.ACTION_EDIT_EVENT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".PromptEventConfigActivity" android:exported="true"
+            android:label="Gemini Prompt Sent">
             <intent-filter>
                 <action android:name="net.dinglisch.android.tasker.ACTION_EDIT_EVENT" />
             </intent-filter>
@@ -56,13 +77,25 @@
                 <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
             </intent-filter>
         </activity>
+        <activity android:name=".PromptActionConfigActivity" android:exported="true"
+            android:label="Get Last Gemini Prompt">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".ToolsActionConfigActivity" android:exported="true"
+            android:label="Gemini Capture Tools">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".FireReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING" />
             </intent-filter>
         </receiver>
 
-        <!-- Receives text sent by the hook running inside the Google/Gemini process -->
+        <!-- Receives text sent by the LSPosed hook running inside the Google/Gemini process -->
         <receiver android:name=".CaptureReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="com.geminicapture.rs118.CAPTURED" />
